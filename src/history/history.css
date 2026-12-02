@@ -9,13 +9,9 @@
 }
 
 .history-page__content {
-  box-sizing: content-box;
   display: flex;
   flex-direction: column;
   gap: 20px;
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 40px 48px 48px;
 }
 
 .history-page__heading h1 {
@@ -169,6 +165,13 @@ a.history-empty__action:focus-visible {
   font-size: 14px;
 }
 
+.history-item__unfinished {
+  width: fit-content;
+  color: var(--gr-action-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .history-item__size {
   color: var(--gr-text-muted);
   font-size: 14px;
@@ -201,6 +204,13 @@ a.history-empty__action:focus-visible {
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 16px;
   margin-top: 16px;
+}
+
+.history-item__summary-link {
+  display: inline-block;
+  margin-top: 16px;
+  color: var(--gr-action-text);
+  font-weight: 600;
 }
 
 /* One exercise: its name as the caption, then Set / Reps / Weight. */
@@ -300,11 +310,7 @@ a.history-empty__action:focus-visible {
 }
 
 /* Phones: each row stacks name, date and size; tables take the full width. */
-@media (max-width: 640px) {
-  .history-page__content {
-    padding: 24px 20px 32px;
-  }
-
+@media (max-width: 824px) {
   .history-item__toggle {
     grid-template-columns: minmax(0, 1fr) 20px;
     grid-template-areas: 'title chevron' 'size chevron';

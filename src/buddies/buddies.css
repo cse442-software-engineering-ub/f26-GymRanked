@@ -1,0 +1,969 @@
+/* Workout buddies page (story #78, card #79). Colours, radii and type follow DESIGN.md, from the --gr- variables
+   only so light mode works. .buddies-screen wraps the nav bar and the page; .buddies-page is the page itself (the
+   card's phone check measures the controls inside it). The page is laid out like the Dashboard (#136): the big header,
+   then two rows on a 1.5 : 1 grid divided by a border-strong line, stacked at a 1131px window. In a group: the group's
+   photo hero beside the owner's invite code, then the members beside the encouragements. In no group: the join and
+   create forms in the hero beside "How it works".
+   Phones (640px or less): the code box and "Join group" stack, every control is at least 44px tall and wide. */
+
+.buddies-screen {
+  min-height: 100vh;
+  background: var(--gr-bg-page);
+  color: var(--gr-text);
+  font-family: var(--gr-font);
+}
+
+.buddies-page__content {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.buddies-page__content > * {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.buddies-page__content > .buddies-notice,
+.buddies-page__content > .buddies-status {
+  max-width: 760px;
+}
+
+.buddies-page *,
+.buddies-page *::before,
+.buddies-page *::after {
+  box-sizing: border-box;
+}
+
+.buddies-page :focus-visible {
+  outline: 3px solid var(--gr-brand);
+  outline-offset: 3px;
+}
+
+.buddies-heading {
+  margin-bottom: -8px;
+}
+
+.buddies-heading__eyebrow {
+  margin: 0 0 6px;
+  color: var(--gr-text-muted);
+  font-size: 14px;
+}
+
+.buddies-heading h1 {
+  margin: 0;
+  color: var(--gr-text);
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.buddies-heading p:last-child {
+  margin: 10px 0 0;
+  color: var(--gr-text-soft);
+  font-size: 15px;
+}
+
+/* The two rows, like the Dashboard's .home-top and .home-bottom. */
+.buddies-top,
+.buddies-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 48px;
+}
+
+.buddies-top {
+  align-items: center;
+}
+
+.buddies-top--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.buddies-bottom {
+  align-items: start;
+  padding-top: 28px;
+  border-top: 1px solid var(--gr-border-strong);
+}
+
+/* A section without a card, titled like the Dashboard's "This week" and "From your buddies". */
+.buddies-section {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.buddies-section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.buddies-section-heading h2 {
+  margin: 0;
+  color: var(--gr-text);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* The hero card, like the Dashboard's "Today's workout": a gym photo on the right, faded into the card. */
+.buddies-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 280px;
+  overflow: hidden;
+  border: 1px solid var(--gr-border-strong);
+  border-radius: var(--gr-radius-card);
+  background: var(--gr-surface);
+}
+
+.buddies-hero::before,
+.buddies-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 50%;
+  pointer-events: none;
+}
+
+.buddies-hero::before {
+  background: url('/backdrops/dumbbells.webp') 60% 50% / cover no-repeat;
+}
+
+/* The class squatting together: a wider photo, so more than one lifter shows beside the form. */
+.buddies-hero--join::before,
+.buddies-hero--join::after {
+  width: 62%;
+}
+
+.buddies-hero--join::before {
+  background-image: url('/backdrops/group-class.webp');
+  background-position: 74% 50%;
+}
+
+.buddies-hero::after {
+  background: linear-gradient(90deg, var(--gr-surface) 0%, color-mix(in srgb, var(--gr-surface) 55%, transparent) 40%, transparent 100%);
+}
+
+.buddies-hero__body {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 70%;
+  padding: 32px;
+}
+
+.buddies-hero p,
+.buddies-hero h2 {
+  margin: 0;
+}
+
+.buddies-hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--gr-action-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.buddies-hero__badge {
+  padding: 3px 8px;
+  border: 1px solid var(--gr-border-strong);
+  border-radius: 6px;
+  background: var(--gr-surface-raised);
+  color: var(--gr-text);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.buddies-hero__title {
+  color: var(--gr-text);
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.buddies-hero__title:focus-visible {
+  border-radius: 4px;
+}
+
+.buddies-hero__title--long {
+  font-size: 34px;
+}
+
+.buddies-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.buddies-hero__text {
+  color: var(--gr-text-soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* The member faces in the hero, overlapping like a stack. */
+.buddies-faces {
+  display: flex;
+}
+
+.buddies-face {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-left: -10px;
+  border: 2px solid var(--gr-surface);
+  border-radius: 50%;
+  background: var(--gr-surface-raised);
+  color: var(--gr-text-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.buddies-face:first-child {
+  margin-left: 0;
+}
+
+.buddies-face.is-me {
+  background: var(--gr-action);
+  color: var(--gr-text-on-orange);
+}
+
+.buddies-face--more {
+  color: var(--gr-text-muted);
+}
+
+/* "How it works", beside the join form: numbered steps. */
+.buddies-steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: buddies-step;
+}
+
+.buddies-steps li {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 14px 0 14px 48px;
+  border-top: 1px solid var(--gr-border);
+  counter-increment: buddies-step;
+}
+
+.buddies-steps li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.buddies-steps li::before {
+  content: counter(buddies-step);
+  position: absolute;
+  top: 14px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--gr-action);
+  border-radius: 50%;
+  color: var(--gr-action-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.buddies-steps li:first-child::before {
+  top: 0;
+}
+
+.buddies-steps strong {
+  color: var(--gr-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.buddies-steps span {
+  color: var(--gr-text-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.buddies-status {
+  margin: 0;
+  padding: 12px 0;
+  color: var(--gr-text-muted);
+  font-size: 14px;
+}
+
+.buddies-compose__to {
+  color: var(--gr-text-soft);
+  font-size: 14px;
+}
+
+.buddies-compose__to strong {
+  color: var(--gr-text);
+}
+
+.buddies-count {
+  color: var(--gr-text-soft);
+  font-size: 15px;
+}
+
+.buddies-empty-inbox {
+  margin: 0;
+  color: var(--gr-text-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Success and error boxes: an icon and words as well as colour. */
+.buddies-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid;
+  border-radius: var(--gr-radius-button);
+  font-size: 14px;
+}
+
+.buddies-notice p {
+  flex: 1 1 220px;
+  margin: 0;
+}
+
+.buddies-notice--ok {
+  justify-content: flex-start;
+  gap: 0;
+  border-color: var(--gr-success);
+  background: var(--gr-success-bg);
+  color: var(--gr-success-text);
+}
+
+.buddies-notice--error {
+  border-color: var(--gr-error);
+  background: var(--gr-error-bg);
+  color: var(--gr-error-text);
+}
+
+.buddies-notice__icon {
+  margin-right: 8px;
+  font-weight: 600;
+}
+
+/* Fields */
+.buddies-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.buddies-field label {
+  color: var(--gr-text-label);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.buddies-required {
+  color: var(--gr-action-text);
+}
+
+.buddies-hint {
+  color: var(--gr-text-muted);
+  font-size: 13px;
+}
+
+.buddies-field-error {
+  color: var(--gr-error-text);
+  font-size: 13px;
+}
+
+.buddies-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--gr-input-border);
+  border-radius: var(--gr-radius-button);
+  background: var(--gr-input-bg);
+  color: var(--gr-input-text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.buddies-input[aria-invalid="true"] {
+  outline: 2px solid var(--gr-error);
+  outline-offset: 0;
+}
+
+.buddies-input--code {
+  max-width: 220px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  letter-spacing: 0.18em;
+}
+
+.buddies-input--message {
+  min-height: 88px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.buddies-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+/* Code box and "Join group" side by side with the hint and error under both; on phones box, hint, error, button. */
+.buddies-join-row {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) auto 1fr;
+  grid-template-areas: "box button ." "hint hint hint" "error error error";
+  gap: 6px 10px;
+}
+
+.buddies-join-row__code {
+  display: contents;
+}
+
+.buddies-join-row .buddies-input--code { grid-area: box; }
+.buddies-join-row .buddies-button { grid-area: button; }
+.buddies-join-row .buddies-hint { grid-area: hint; }
+.buddies-join-row .buddies-field-error { grid-area: error; }
+
+.buddies-label-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.buddies-counter {
+  margin-left: auto;
+  color: var(--gr-text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.buddies-counter--full {
+  color: var(--gr-action-text);
+  font-weight: 600;
+}
+
+/* Over the limit: the number itself says so ("141/140"), in the error colour. */
+.buddies-counter--over {
+  color: var(--gr-error-text);
+  font-weight: 600;
+}
+
+.buddies-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gr-text-muted);
+  font-size: 13px;
+}
+
+.buddies-or::before,
+.buddies-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--gr-border-strong);
+}
+
+/* Buttons */
+.buddies-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--gr-radius-button);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.buddies-button--primary {
+  background: var(--gr-action);
+  color: var(--gr-text-on-orange);
+}
+
+.buddies-button--secondary {
+  border-color: var(--gr-border-strong);
+  background: var(--gr-surface-raised);
+  color: var(--gr-text);
+}
+
+.buddies-button--subtle {
+  background: transparent;
+  color: var(--gr-text-subtle);
+}
+
+.buddies-button--primary:not(:disabled):hover {
+  background: var(--gr-brand-light);
+}
+
+.buddies-button--small {
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+.buddies-button:disabled {
+  border-color: transparent;
+  background: var(--gr-surface-raised);
+  color: var(--gr-nav-inactive);
+  cursor: not-allowed;
+}
+
+.buddies-open-create {
+  justify-self: start;
+}
+
+/* The group */
+.buddies-invite {
+  gap: 10px;
+}
+
+.buddies-invite__box {
+  display: grid;
+  gap: 6px;
+  padding: 18px 20px;
+  border: 1px dashed var(--gr-border-strong);
+  border-radius: var(--gr-radius-inner);
+  background: var(--gr-surface-sunken);
+}
+
+.buddies-invite__label {
+  color: var(--gr-text-muted);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.buddies-invite-code {
+  color: var(--gr-text);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.buddies-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border: 1px solid var(--gr-border-strong);
+  border-radius: 999px;
+  color: var(--gr-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.buddies-pill--me {
+  border-color: var(--gr-action);
+  color: var(--gr-action-text);
+}
+
+.buddies-pill--new {
+  border-color: var(--gr-success);
+  background: var(--gr-success-bg);
+  color: var(--gr-success-text);
+}
+
+.buddies-message.is-new {
+  animation: buddies-arrive 420ms ease-out both;
+}
+
+@keyframes buddies-arrive {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buddies-message.is-new { animation: none; }
+}
+
+.buddies-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.buddies-members,
+.buddies-inbox {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Member rows, divided by a border line like the Dashboard's rankings. */
+.buddies-member {
+  min-width: 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--gr-border);
+}
+
+.buddies-member:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.buddies-member:last-child {
+  padding-bottom: 0;
+}
+
+.buddies-member__line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.buddies-initials {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--gr-surface-raised);
+  color: var(--gr-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.buddies-member.is-me .buddies-initials {
+  background: var(--gr-action);
+  color: var(--gr-text-on-orange);
+}
+
+.buddies-member__labels {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.buddies-member-name {
+  color: var(--gr-text);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* In place of "Encourage" once you have sent that member one today (card #147): a disabled-looking button. */
+.buddies-sent-today {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  border-color: var(--gr-success);
+  background: var(--gr-success-bg);
+  color: var(--gr-success-text);
+  cursor: not-allowed;
+}
+
+.buddies-daily-rule {
+  margin: -8px 0 0;
+}
+
+.buddies-encourage {
+  flex: none;
+}
+
+
+.buddies-compose {
+  display: grid;
+  gap: 12px;
+}
+
+/* The Encourage modal (EncourageDialog.jsx): DESIGN.md's dialog, a little wider for the message box. */
+.buddies-dialog {
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 32px));
+  max-width: none;
+  padding: 0;
+  border: 1px solid var(--gr-border);
+  border-radius: var(--gr-radius-card);
+  background: var(--gr-surface);
+  color: var(--gr-text);
+  font-family: var(--gr-font);
+  box-shadow: var(--gr-shadow-menu);
+}
+
+.buddies-dialog::backdrop {
+  background: var(--gr-backdrop);
+}
+
+.buddies-dialog *,
+.buddies-dialog *::before,
+.buddies-dialog *::after {
+  box-sizing: border-box;
+}
+
+.buddies-dialog :focus-visible {
+  outline: 3px solid var(--gr-brand);
+  outline-offset: 3px;
+}
+
+.buddies-dialog__body {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+}
+
+.buddies-dialog__title {
+  margin: 0;
+  color: var(--gr-text);
+  font-size: 22px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.buddies-dialog p {
+  margin: 0;
+}
+
+
+/* Encouragements for you */
+.buddies-message {
+  display: grid;
+  gap: 6px;
+  padding: 14px 0;
+  border-top: 1px solid var(--gr-border);
+}
+
+.buddies-message:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.buddies-message:last-child {
+  padding-bottom: 0;
+}
+
+.buddies-message__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.buddies-message__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--gr-surface-raised);
+  color: var(--gr-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.buddies-message-from {
+  color: var(--gr-text);
+  font-weight: 600;
+}
+
+.buddies-message-text {
+  margin: 4px 0 0 46px;
+}
+
+.buddies-message-text::before {
+  content: '\201C';
+}
+
+.buddies-message-text::after {
+  content: '\201D';
+}
+
+.buddies-message time {
+  color: var(--gr-text-muted);
+  font-size: 12px;
+}
+
+.buddies-message-text {
+  color: var(--gr-text);
+  font-size: 18px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 1131px) {
+  .buddies-top,
+  .buddies-bottom {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+@media (max-width: 824px) {
+  .buddies-heading h1 {
+    font-size: 30px;
+  }
+
+  /* The photo fills the hero on a phone, darkened from the bottom so the text over it stays readable. */
+  .buddies-hero::before,
+  .buddies-hero::after {
+    width: 100%;
+  }
+
+  .buddies-hero::before {
+    opacity: 0.45;
+  }
+
+  .buddies-hero::after {
+    background: linear-gradient(0deg, var(--gr-surface) 35%, color-mix(in srgb, var(--gr-surface) 60%, transparent) 100%);
+  }
+
+  .buddies-hero__body {
+    max-width: none;
+    padding: 24px 20px;
+  }
+
+  .buddies-hero__title {
+    font-size: 36px;
+  }
+
+  .buddies-hero__title--long {
+    font-size: 28px;
+  }
+
+  .buddies-message-text {
+    margin-left: 0;
+  }
+
+  .buddies-open-create {
+    justify-self: stretch;
+  }
+
+  .buddies-join-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "box" "hint" "error" "button";
+  }
+
+  .buddies-join-row .buddies-button {
+    margin-top: 4px;
+  }
+
+  .buddies-input--code {
+    max-width: none;
+  }
+
+  .buddies-compose .buddies-actions .buddies-button {
+    flex: 1;
+  }
+
+}
+
+/* The smallest phones (320px): a narrower Encourage button, so a name stays on one line beside it. */
+@media (max-width: 360px) {
+  .buddies-member__line {
+    gap: 10px;
+  }
+
+  .buddies-button--small {
+    padding-inline: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .buddies-button {
+    transition: background-color 120ms;
+  }
+}
+
+/* "Sent by you" (sent encouragements story): a full-width row under the members and the encouragements for you,
+   divided by the same line as the rows above. The list reuses the "Encouragements for you" look. */
+.buddies-sent-row {
+  padding-top: 28px;
+  border-top: 1px solid var(--gr-border-strong);
+}
+
+.buddies-sent-row--optional:empty {
+  display: none;
+}
+
+.buddies-sent__hint {
+  margin: -8px 0 0;
+}
+
+.buddies-sent__list {
+  max-width: 760px;
+}
+
+.buddies-sent__to {
+  color: var(--gr-text-muted);
+  font-weight: 500;
+}
+
+/* Leave group (leave a workout buddies group story): a quiet secondary button in the group's hero, and a danger
+   button in the confirmation dialog. */
+.buddies-hero__actions {
+  position: relative;
+  margin: 18px 0 0;
+}
+
+.buddies-leave {
+  color: var(--gr-danger-text);
+}
+
+.buddies-button--danger {
+  border-color: var(--gr-danger);
+  background: var(--gr-danger);
+  /* The dialog's own surface colour: dark text on the bright dark-theme red, light text on the deep light-theme red. */
+  color: var(--gr-surface);
+}
+
+.buddies-button--danger:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+.buddies-leave__text {
+  color: var(--gr-text-soft);
+  line-height: 1.5;
+}
+
+.buddies-notice:focus {
+  outline: none;
+}
+
+.buddies-notice:focus-visible {
+  outline: 3px solid var(--gr-brand);
+  outline-offset: 3px;
+}

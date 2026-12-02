@@ -1,5 +1,5 @@
 <?php
-// GET api/leaderboard.php[?board=overall|bench|squat|deadlift] -> 200
+// GET api/leaderboard.php[?board=overall|bench|squat|deadlift][&scope=everyone|buddies] -> 200
 //   {"board":"overall","ranked_count":51,"workouts_needed":3,
 //    "rows":[{"rank":1,"name":"Cy P.","score":319.16,"lift":null,"is_me":false,"gap_before":false}, ...],
 //    "me":{"ranked":true,"rank":2,"score":243.63,"reason":null,"joined":true,"bodyweight_lb":200,"gender":"man",
@@ -20,9 +20,9 @@
 // USAPL applies DOTS to a meet total of competition lifts; this feeds it ESTIMATED 1RMs from logged
 // workouts (Epley, sets of 1 to 10 reps), not meet lifts, so a score is a GymRank score on the DOTS scale and not an
 // official USAPL result.
-// - e1RM = Epley, weight_lb x (1 + reps / 30), best set over all finished workouts, not rounded before scoring. Only
-//   exactly "Bench press", "Back squat" and "Deadlift" count, sets of 1 to 10 reps and more than 0 lb, in finished
-//   workouts (completed_at is not NULL).
+// - e1RM = Epley, weight_lb x (1 + reps / 30), best set over all counted workouts, not rounded before scoring. Only
+//   exactly "Bench press", "Back squat" and "Deadlift" count, sets of 1 to 10 reps and more than 0 lb, in counted
+//   workouts: finished ones, and unfinished ones from an earlier day that have a saved set (api/counted_workouts.php).
 // - A lift board scores that lift's e1RM alone (DOTS is defined for a total, so this is an adaptation). Overall scores the
 //   SUM of the three e1RMs (a total) and only exists for people with all three lifts. Overall rows have lift null.
 // - Scores are rounded half up to 2 decimals and ranks are decided on the rounded score (compared as whole hundredths),
@@ -42,13 +42,21 @@
 // test_account, not_joined, no_bodyweight, needs_scoring_table, too_few_workouts, no_lift, missing_lifts (Overall only:
 // ranked on some lift but missing one or two; me.lifts shows which).
 //
-// 400 {"error":"Invalid request.","errors":{"board"|"join"|"scoring_table": "..."}}, 401 {"error":"Please log in."},
+// scope=buddies ranks only the caller's own workout buddies group (api/ranking_scope.php, card #138) by the same rules,
+// except that is_test is not applied (the group chose its members). ranked_count, rows and me.rank are among those people,
+// every ranked member is listed (no top 10, no gap_before), and the response adds "group" ({name, member_count} or null)
+// and "unranked" ([{"name":"Cal M."}], names only). me.reason is no_group for a caller in no group. The default, everyone,
+// is the board above and has neither key.
+//
+// 400 {"error":"Invalid request.","errors":{"board"|"scope"|"join"|"scoring_table": "..."}}, 401 {"error":"Please log in."},
 // 405 with Allow: GET, POST, DELETE, 500 {"error":"Database error"}.
 //
 // ponytail: every joined user is read and ranked in PHP on each request, which is fine for hundreds or a few thousand
 // members; past that, keep the best lifts in a small table updated when a workout is completed.
 
 require __DIR__ . '/workout_common.php';
+require __DIR__ . '/ranking_scope.php';
+require_once __DIR__ . '/counted_workouts.php';
 
 const WORKOUTS_NEEDED = 3;
 const TOP_ROWS = 10;
@@ -171,16 +179,23 @@ if (array_key_exists('board', $_GET)) {
     }
     $board = $_GET['board'];
 }
+$scope = ranking_scope_param();
 
 $db = database();
 $me_id = workout_user_id($db);
+$buddies = $scope === 'buddies';
+$group = $buddies ? ranking_group($db, $me_id) : null;
+$group_ids = $group ? $group['ids'] : [];
+
+// Counted workouts (api/counted_workouts.php): finished ones, and unfinished ones from an earlier day.
+$counted = counted_workout_sql('s');
 
 // Everyone who joined, plus the caller whether or not they did.
 $stmt = $db->prepare(
-    'SELECT u.id, u.full_name, u.is_test, p.bodyweight_lb, p.gender, p.scoring_table, p.leaderboard_joined_at,
-            (SELECT COUNT(*) FROM workout_sessions s WHERE s.user_id = u.id AND s.completed_at IS NOT NULL) AS workouts
+    "SELECT u.id, u.full_name, u.is_test, p.bodyweight_lb, p.gender, p.scoring_table, p.leaderboard_joined_at,
+            (SELECT COUNT(*) FROM workout_sessions s WHERE s.user_id = u.id AND $counted) AS workouts
      FROM users u LEFT JOIN user_profile p ON p.user_id = u.id
-     WHERE u.id = ? OR p.leaderboard_joined_at IS NOT NULL'
+     WHERE u.id = ? OR p.leaderboard_joined_at IS NOT NULL" . ($group_ids ? ' OR u.id IN (' . implode(',', $group_ids) . ')' : '')
 );
 $stmt->bind_param('i', $me_id);
 $stmt->execute();
@@ -192,14 +207,15 @@ foreach ($stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $row) {
 }
 
 // The best counted set of each lift: exact names (BINARY, because the column compares case-insensitively), 1 to 10 reps,
-// more than 0 lb, finished workouts only. weight x (30 + reps) is exact DECIMAL arithmetic.
+// more than 0 lb, counted workouts only (finished, or unfinished from an earlier day). weight x (30 + reps) is exact
+// DECIMAL arithmetic.
 $stmt = $db->prepare(
-    'SELECT s.user_id, st.exercise, MAX(st.weight_lb * (30 + st.reps)) AS best
+    "SELECT s.user_id, st.exercise, MAX(st.weight_lb * (30 + st.reps)) AS best
      FROM workout_sets st JOIN workout_sessions s ON s.id = st.session_id
-     WHERE s.completed_at IS NOT NULL AND st.weight_lb > 0 AND st.reps BETWEEN 1 AND 10
-       AND BINARY st.exercise IN (\'Bench press\', \'Back squat\', \'Deadlift\')
+     WHERE $counted AND st.weight_lb > 0 AND st.reps BETWEEN 1 AND 10
+       AND BINARY st.exercise IN ('Bench press', 'Back squat', 'Deadlift')
        AND (s.user_id = ? OR s.user_id IN (SELECT user_id FROM user_profile WHERE leaderboard_joined_at IS NOT NULL))
-     GROUP BY s.user_id, st.exercise'
+     GROUP BY s.user_id, st.exercise"
 );
 $stmt->bind_param('i', $me_id);
 $stmt->execute();
@@ -232,10 +248,23 @@ function unranked_reason($person, $board, $table) {
     return isset($person['q'][$board]) ? null : 'no_lift';
 }
 
+// scope=buddies: only the caller's own group (api/ranking_scope.php), whose members are chosen by the group itself, so
+// the test-account rule does not apply. A caller in no group is the only person kept and is never ranked.
+$no_group = $buddies && $group === null;
+if ($buddies) {
+    $people = array_intersect_key($people, array_flip($group_ids) + [$me_id => true]);
+    foreach ($people as &$person) $person['is_test'] = 0;
+    unset($person);
+}
+
 $entries = [];   // everyone ranked on this board
+$unranked = [];  // scope=buddies: group members with no rank
 foreach ($people as $id => $person) {
     $table = table_for($person['gender'], $person['scoring_table']);
-    if (unranked_reason($person, $board, $table) !== null) continue;
+    if ($no_group || unranked_reason($person, $board, $table) !== null) {
+        if (!$no_group) $unranked[] = ['id' => $id, 'name' => $person['full_name']];
+        continue;
+    }
     $entries[] = ['id' => $id, 'name' => $person['full_name'], 'cents' => board_score_cents($person, $board, $table)];
 }
 usort($entries, function ($a, $b) {
@@ -251,8 +280,8 @@ unset($entry);
 // The top 10 and everyone tied with 10th place, then the caller and one person either side.
 $count = count($entries);
 $keep = [];
-$top = min(TOP_ROWS, $count);
-while ($top < $count && $entries[$top]['cents'] === $entries[TOP_ROWS - 1]['cents']) $top++;
+$top = $buddies ? $count : min(TOP_ROWS, $count);   // Buddies lists every ranked member
+while (!$buddies && $top < $count && $entries[$top]['cents'] === $entries[TOP_ROWS - 1]['cents']) $top++;
 for ($i = 0; $i < $top; $i++) $keep[$i] = true;
 $my_index = null;
 foreach ($entries as $i => $entry) if ($entry['id'] === $me_id) $my_index = $i;
@@ -278,7 +307,7 @@ foreach (array_keys($keep) as $i) {
 // The caller's own numbers.
 $me = $people[$me_id];
 $table = table_for($me['gender'], $me['scoring_table']);
-$reason = unranked_reason($me, $board, $table);
+$reason = $no_group ? 'no_group' : unranked_reason($me, $board, $table);
 $ranked = $reason === null;
 $lifts = [];
 foreach (array_keys(LIFT_NAMES) as $lift) {
@@ -301,4 +330,4 @@ respond(200, [
         'lifts' => $lifts,
         'workouts_done' => (int) $me['workouts'],
     ],
-]);
+] + ($buddies ? ['group' => ranking_group_json($group), 'unranked' => ranking_unranked_json($unranked)] : []));

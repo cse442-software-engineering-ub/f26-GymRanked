@@ -16,29 +16,33 @@
 
 .onboarding {
   flex: 1;
-  width: 100%;
-  padding: 24px 48px 48px;
   font-size: 14px;
   line-height: 1.5;
 }
 
-/* Logo on the photo band. It reuses the NavBar's logo classes, so these rules keep the band's own order and
-   size where the mobile NavBar changes them (src/index.css, max-width 640px). */
+/* Logo on the photo band: the orange square and the name. */
 .ob-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   align-self: flex-start;
+  text-decoration: none;
 }
 
 .gym-backdrop .ob-brand {
   order: 0;
 }
 
-.ob-brand .nav-bar__logo {
+.ob-brand__mark {
+  display: grid;
+  place-items: center;
   width: 32px;
   height: 32px;
+  border-radius: 8px;
   background: var(--gr-brand);
 }
 
-.ob-brand .nav-bar__brand-name {
+.ob-brand__name {
   color: var(--gr-text);
   font-size: 16px;
   font-weight: 500;
@@ -344,27 +348,7 @@
   opacity: 1;
 }
 
-/* "Back to …" link above the heading */
-.ob-back {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 4px;
-  min-height: 44px;
-  color: var(--gr-text-soft);
-  font-size: 14px;
-  text-decoration: none;
-}
-
-.ob-back:hover {
-  color: var(--gr-text);
-  text-decoration: underline;
-}
-
-.ob-back svg {
-  width: 18px;
-  height: 18px;
-}
+/* "Back to …" link above the heading: the shared .back-link (src/index.css); .ob-back only places it in the form grid. */
 
 /* Experience level icon: three bars, lit up to the level */
 .ob-level-bars path {
@@ -697,12 +681,6 @@
 @media (max-width: 960px) {
   .ob-card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 900px) {
-  .onboarding {
-    padding: 24px 20px 32px;
   }
 }
 

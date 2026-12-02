@@ -83,6 +83,11 @@
 
   /* Shape */
   --gr-radius-card: 12px;
+  /* Page column (DESIGN.md "Page layout"): every signed-in page is at most this wide, side padding included. */
+  --gr-page-width: 1200px;
+  --gr-page-gutter: 48px;
+  --gr-page-top: 32px;
+  --gr-page-bottom: 48px;
   --gr-radius-inner: 10px;
   --gr-radius-button: 8px;
   --gr-shadow-menu: 0 12px 30px var(--gr-shadow-color);
@@ -162,6 +167,46 @@
   box-sizing: border-box;
 }
 
+@media (max-width: 640px) {
+  :root {
+    --gr-page-gutter: 20px;
+    --gr-page-top: 24px;
+    --gr-page-bottom: 32px;
+  }
+}
+
+/* Signed-in pages sit beside the sidebar (src/navigation/navigation.css), which takes 184px of a tablet. Their phone
+   rules therefore start at 824px (640px + 184px), and their other width rules are 232px later than the space they
+   need (900px of page is a 1132px window), so a page always gets the layout that fits beside the sidebar. */
+@media (max-width: 824px) {
+  .app-shell {
+    --gr-page-gutter: 20px;
+    --gr-page-top: 24px;
+    --gr-page-bottom: 32px;
+  }
+}
+
+/* The one page column. Each page's own CSS says only what is inside it (columns, gaps), never its width or side
+   padding, so Dashboard, Progress and the rest start and end at the same points. */
+.dashboard-content,
+.weekly-plan,
+.plan-library__content,
+.plan-details,
+.progress-page__content,
+.history-page__content,
+.leaderboard-page__content,
+.weekly-page__content,
+.weekly-goal-page__content,
+.buddies-page__content,
+.workout-summary,
+.profile-content,
+.onboarding {
+  box-sizing: border-box;
+  width: min(100%, var(--gr-page-width));
+  margin: 0 auto;
+  padding: var(--gr-page-top) var(--gr-page-gutter) var(--gr-page-bottom);
+}
+
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
@@ -216,196 +261,14 @@ body {
   }
 }
 
-/* Nav bar */
-
-.nav-bar {
-  position: relative;
-  z-index: 20;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 20px 48px;
-  background: var(--gr-bg-nav);
-  border-bottom: 1px solid var(--gr-border-strong);
-}
-
-.nav-bar__brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-}
-
-.nav-bar__logo {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: var(--gr-brand);
-}
-
-.nav-bar__logo svg {
-  display: block;
-  width: 22px;
-  height: 22px;
-  color: var(--gr-on-brand);
-  stroke-width: 2.6;
-}
-
 .dashboard-metric__icon svg,
 .dashboard-mobile-only,
 .dashboard-today__mobile-summary,
 .dashboard-exercise__mobile-icon,
 .dashboard-exercise__chevron,
 .dashboard-checklist__mobile-title,
-.dashboard-header__mobile-copy,
-.nav-bar__mobile-toggle,
-.nav-bar__mobile-backdrop,
-.nav-bar__mobile-drawer {
+.dashboard-header__mobile-copy {
   display: none;
-}
-
-.nav-bar__brand-name {
-  color: var(--gr-text);
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.nav-bar__links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 32px;
-  font-size: 14px;
-}
-
-.nav-bar__link {
-  color: var(--gr-nav-inactive);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.nav-bar__link--current {
-  color: var(--gr-text);
-  font-weight: 600;
-}
-
-.nav-bar__link[aria-disabled="true"] {
-  cursor: default;
-}
-
-.nav-bar__actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.nav-bar__start-workout {
-  background: var(--gr-brand);
-  color: var(--gr-text-on-orange);
-  font-size: 14px;
-  font-weight: 600;
-  border: none;
-  border-radius: 8px;
-  padding: 8px 16px;
-  cursor: pointer;
-}
-
-.nav-bar__avatar {
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: var(--gr-brand);
-  color: var(--gr-text-on-orange);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 500;
-  font-family: inherit;
-}
-
-button.nav-bar__avatar {
-  cursor: pointer;
-}
-
-.nav-bar__avatar-text--single {
-  font-size: 18px;
-}
-
-.nav-bar__account {
-  position: relative;
-}
-
-.nav-bar__menu-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: default;
-}
-
-.nav-bar__account-menu {
-  position: absolute;
-  z-index: 21;
-  top: calc(100% + 8px);
-  right: 0;
-  width: 200px;
-  padding: 6px 0;
-  overflow: hidden;
-  border-radius: 8px;
-  background: var(--gr-surface);
-  box-shadow: 0 12px 30px var(--gr-shadow-color);
-}
-
-.nav-bar__account-item,
-.nav-bar__logout {
-  display: block;
-  width: 100%;
-  padding: 9px 14px;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-size: 14px;
-  line-height: normal;
-  text-align: left;
-}
-
-.nav-bar__account-item {
-  color: var(--gr-text);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.nav-bar__account-item:hover,
-.nav-bar__account-item:focus-visible {
-  background: var(--gr-surface-raised);
-}
-
-.nav-bar__account-item[aria-disabled="true"] {
-  color: var(--gr-nav-inactive);
-}
-
-.nav-bar__logout {
-  color: var(--gr-danger);
-  cursor: pointer;
-}
-
-.nav-bar__logout:hover:not(:disabled),
-.nav-bar__logout:focus-visible {
-  background: color-mix(in srgb, var(--gr-danger) 12%, transparent);
-}
-
-.nav-bar__logout:disabled {
-  opacity: 0.65;
-  cursor: default;
 }
 
 /* Home dashboard — beginner layout */
@@ -420,7 +283,6 @@ button.nav-bar__avatar {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 24px 48px;
 }
 
 .dashboard-header {
@@ -1052,11 +914,7 @@ button.nav-bar__avatar {
   color: var(--gr-text);
 }
 
-@media (max-width: 900px) {
-  .dashboard-content {
-    padding: 20px 20px 32px;
-  }
-
+@media (max-width: 1132px) {
   .dashboard-metrics,
   .dashboard-overview {
     grid-template-columns: 1fr;
@@ -1068,11 +926,7 @@ button.nav-bar__avatar {
 }
 
 /* Weekly plan at tablet width: 4 days per row so the day cards aren't cramped */
-@media (max-width: 900px) {
-  .weekly-plan {
-    padding: 20px;
-  }
-
+@media (max-width: 1132px) {
   .weekly-plan__days {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -1087,7 +941,6 @@ button.nav-bar__avatar {
 }
 
 .plan-library__content {
-  padding: 8px 48px 48px;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -1118,68 +971,48 @@ button.nav-bar__avatar {
   color: var(--gr-text-muted);
 }
 
-.breadcrumb {
-  display: flex;
+/* "Back to ..." link above a page title: the one way back where the breadcrumb trail used to be. */
+.back-link {
+  display: inline-flex;
   align-items: center;
-  gap: 2px;
-  font-size: 13px;
-}
-
-.breadcrumb__crumb {
-  color: var(--gr-text-muted);
-  padding: 3px 6px;
-  border-radius: 4px;
-}
-
-.breadcrumb__crumb--current {
-  color: var(--gr-text);
-  font-weight: 500;
-}
-
-.breadcrumb__separator {
-  display: block;
-  flex-shrink: 0;
-}
-
-.breadcrumb__crumb--link {
+  align-self: flex-start;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--gr-text-soft);
+  font-size: 14px;
   text-decoration: none;
 }
 
-.breadcrumb__crumb--link:hover {
+.back-link:hover {
   color: var(--gr-text);
+  text-decoration: underline;
 }
 
-/* Plan cards: a responsive grid. Each li is a card (DESIGN.md "Card"): surface, 1px border, 12px corners. */
+.back-link svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Plan cards: a responsive grid. Each li is a card (DESIGN.md "Card"): surface, 1px border, 12px corners.
+   Columns are as many as fit at 250px or more, so a card is never squeezed narrower than its text needs, whatever
+   the width of the page column (the five fixed columns made cards 208px wide once the page column was 1200px). */
 .plan-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 16px;
 }
 
-/* Five columns on wide screens, three on medium, two on tablets, one on phones (the recommended row
-   becomes a swipeable carousel there, see the 640px block below). */
-@media (max-width: 1399px) {
-  .plan-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 899px) {
-  .plan-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 640px) {
+/* On phones one column (the recommended row becomes a swipeable carousel there, see the 640px block below). */
+@media (max-width: 824px) {
   .plan-list {
     grid-template-columns: 1fr;
   }
 }
 
-/* "Recommended for you" / "More plans" labels above the library's two groups of cards. */
+/* "Your current plan" / "Recommended plans" / "All plans" labels above the library's groups of cards. */
 .plan-library__group {
   margin: 0 0 12px;
   font-size: 1.125rem;
@@ -1472,9 +1305,8 @@ button.nav-bar__avatar {
 }
 
 .plan-card__stats {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-content: start;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px 20px;
   margin: 0;
 }
@@ -1517,7 +1349,7 @@ button.nav-bar__avatar {
   display: none;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1131px) {
   .plan-prefs__list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1528,8 +1360,8 @@ button.nav-bar__avatar {
 }
 
 /* Phones: the recommended plans are a swipeable row that snaps card by card, with the next card peeking
-   in; the dots below follow it. "More plans" stays a stacked list. */
-@media (max-width: 640px) {
+   in; the dots below follow it. the plans under "More plans" are a row too. */
+@media (max-width: 824px) {
   .plan-prefs__edit {
     width: 100%;
     justify-content: center;
@@ -1554,6 +1386,11 @@ button.nav-bar__avatar {
   .plan-list--carousel > li {
     flex: 0 0 82%;
     scroll-snap-align: start;
+  }
+
+  /* "Your current plan" holds one card: nothing to swipe to, so it takes the full width. */
+  .plan-list--carousel > li:only-child {
+    flex-basis: 100%;
   }
 
   .plan-dots {
@@ -1589,7 +1426,7 @@ button.nav-bar__avatar {
   }
 }
 
-@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 824px) and (prefers-reduced-motion: no-preference) {
   .plan-dots__dot::before {
     transition: width 120ms ease, background-color 120ms ease;
   }
@@ -1597,11 +1434,21 @@ button.nav-bar__avatar {
 
 /* Plan details */
 
-.plan-details {
+/* A reading column centred in the page column. Popups (.modal-backdrop) are direct children too and must stay full
+   screen, so they are left out; the back link is inline, so it is moved to the column's left edge by hand. */
+.plan-details > :not(.modal-backdrop):not(.back-link) {
   width: 100%;
   max-width: 796px;
-  margin: 0 auto;
-  padding: 8px 48px 48px;
+  margin-inline: auto;
+}
+
+.plan-details > .back-link {
+  display: flex;
+  width: fit-content;
+  margin-left: max(0px, calc((100% - 796px) / 2));
+}
+
+.plan-details {
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -1732,6 +1579,24 @@ button.nav-bar__avatar {
   color: var(--gr-text);
 }
 
+/* The day the Dashboard's "Next up" opened (?day=N, #136): tinted, edged and labelled, not marked by colour alone. */
+.plan-split__item--next {
+  background: var(--gr-selected-bg);
+  box-shadow: inset 0 0 0 1px var(--gr-action);
+  scroll-margin: 96px;
+}
+
+.plan-split__badge {
+  margin-left: 10px;
+  padding: 2px 8px;
+  border: 1px solid var(--gr-action);
+  border-radius: 999px;
+  color: var(--gr-action-text);
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+
 .plan-split__detail {
   display: flex;
   align-items: center;
@@ -1752,7 +1617,6 @@ button.nav-bar__avatar {
 /* Weekly workout plan */
 
 .weekly-plan {
-  padding: 24px 48px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1820,6 +1684,12 @@ button.nav-bar__avatar {
 .day-card--today .day-card__weekday,
 .day-card--today .day-card__status {
   color: var(--gr-action-text);
+}
+
+/* The day a workout was started from (Workouts?day=thu), so coming back shows where you were. */
+.day-card--from {
+  outline: 2px solid var(--gr-action);
+  outline-offset: 2px;
 }
 
 .today-workout {
@@ -1996,23 +1866,7 @@ a.today-workout__details:hover {
   color: var(--gr-action-text);
 }
 
-@media (max-width: 640px) {
-  .nav-bar {
-    padding: 16px 20px;
-  }
-
-  .nav-bar__links {
-    gap: 16px;
-  }
-
-  .plan-library__content {
-    padding: 8px 20px 32px;
-  }
-
-  .plan-details {
-    padding: 8px 20px 32px;
-  }
-
+@media (max-width: 824px) {
   /* Phones: the week is a stacked list, one row per day: weekday, workout, status. */
   .weekly-plan__days {
     grid-template-columns: 1fr;
@@ -2039,191 +1893,12 @@ a.today-workout__details:hover {
 }
 
 /* Dashboard and signed-in navigation at phone widths. Desktop rules above stay intact. */
-@media (max-width: 640px) {
+@media (max-width: 824px) {
   .dashboard-page {
     background: var(--gr-bg-page);
   }
 
-  .nav-bar {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    min-height: 57px;
-    flex-wrap: nowrap;
-    padding: 10px 18px;
-    background: var(--gr-bg-nav);
-  }
-
-  .nav-bar__brand { order: 2; }
-
-  .nav-bar__logo {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    background: linear-gradient(135deg, var(--gr-brand-light), var(--gr-brand-deep));
-  }
-
-  .nav-bar__logo svg {
-    display: block;
-    width: 24px;
-    height: 24px;
-    color: var(--gr-on-brand);
-    stroke-width: 2.6;
-  }
-
-  .nav-bar__brand-name {
-    color: var(--gr-text-strong);
-    font-size: 22px;
-    font-weight: 700;
-  }
-
-  .nav-bar__links,
-  .nav-bar__actions {
-    display: none;
-  }
-
-  .nav-bar__mobile-toggle {
-    display: flex;
-    order: 1;
-    flex-direction: column;
-    justify-content: center;
-    gap: 5px;
-    width: 34px;
-    height: 34px;
-    padding: 3px;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-  }
-
-  .nav-bar__mobile-toggle span {
-    display: block;
-    width: 100%;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--gr-text-strong);
-    transition: transform .2s ease, opacity .2s ease;
-  }
-
-  .nav-bar__mobile-toggle[aria-expanded="true"] span:first-child { transform: translateY(7px) rotate(45deg); }
-  .nav-bar__mobile-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
-  .nav-bar__mobile-toggle[aria-expanded="true"] span:last-child { transform: translateY(-7px) rotate(-45deg); }
-
-  .nav-bar__mobile-backdrop {
-    display: block;
-    position: fixed;
-    inset: 57px 0 0;
-    z-index: 1;
-    width: 100%;
-    padding: 0;
-    border: 0;
-    background: var(--gr-backdrop-strong);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .25s ease;
-  }
-
-  .nav-bar__mobile-backdrop.is-open { opacity: 1; pointer-events: auto; }
-
-  .nav-bar__mobile-drawer {
-    display: flex;
-    position: fixed;
-    top: 57px;
-    left: 0;
-    bottom: 0;
-    z-index: 2;
-    flex-direction: column;
-    width: min(55vw, 300px);
-    min-width: 185px;
-    padding: 22px 12px;
-    overflow-y: auto;
-    border-right: 1px solid var(--gr-mobile-border);
-    background: var(--gr-bg-nav);
-    box-shadow: 14px 0 30px var(--gr-shadow-drawer);
-    transform: translateX(-100%);
-    visibility: hidden;
-    transition: transform .25s ease, visibility 0s linear .25s;
-  }
-
-  .nav-bar__mobile-drawer.is-open {
-    transform: translateX(0);
-    visibility: visible;
-    transition: transform .25s ease;
-  }
-
-  .nav-bar__mobile-caption {
-    margin: 0 8px 14px;
-    color: var(--gr-mobile-text-soft);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-  }
-
-  .nav-bar__mobile-link,
-  .nav-bar__mobile-logout {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 52px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--gr-text-strong);
-    font: inherit;
-    font-size: 15px;
-    text-decoration: none;
-    text-align: left;
-  }
-
-  .nav-bar__mobile-link svg,
-  .nav-bar__mobile-logout svg {
-    flex: 0 0 22px;
-    width: 22px;
-    height: 22px;
-    color: var(--gr-mobile-text-soft);
-  }
-
-  .nav-bar__mobile-link.is-current {
-    border-left: 3px solid var(--gr-brand);
-    background: color-mix(in srgb, var(--gr-brand) 20%, transparent);
-  }
-
-  .nav-bar__mobile-link.is-current svg { color: var(--gr-brand-icon); }
-  .nav-bar__mobile-link[aria-disabled="true"] { cursor: default; }
-  .nav-bar__mobile-link:not([aria-disabled="true"]):hover,
-  .nav-bar__mobile-link:not([aria-disabled="true"]):focus-visible { background: color-mix(in srgb, var(--gr-brand) 15%, transparent); }
-  .nav-bar__mobile-link[href$="/workouts/today"] { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--gr-mobile-border); border-radius: 0; }
-
-  .nav-bar__mobile-account {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 12px 0 0;
-    padding: 18px 10px;
-    border-top: 1px solid var(--gr-mobile-border);
-    border-bottom: 1px solid var(--gr-mobile-border);
-    color: var(--gr-text-strong);
-    font-size: 14px;
-    overflow-wrap: anywhere;
-  }
-
-  .nav-bar__mobile-avatar {
-    display: grid;
-    flex: 0 0 38px;
-    place-items: center;
-    height: 38px;
-    border-radius: 50%;
-    background: var(--gr-mobile-raised-border);
-  }
-
-  .nav-bar__mobile-logout { margin-top: 14px; color: var(--gr-danger-text); cursor: pointer; }
-  .nav-bar__mobile-logout svg { color: var(--gr-danger-text); }
-  .nav-bar__mobile-error { padding: 10px; color: var(--gr-error-text); font-size: 12px; }
-
-  .dashboard-content { gap: 12px; padding: 24px 18px 36px; }
+  .dashboard-content { gap: 12px; }
   .dashboard-header__eyebrow { color: var(--gr-brand-text); font-size: 12px; font-weight: 700; }
   .dashboard-header h1 { margin-top: 6px; color: var(--gr-text-strong); font-size: clamp(25px, 7vw, 34px); font-weight: 700; }
   .dashboard-header p { margin-top: 6px; color: var(--gr-mobile-text-soft); font-size: 16px; line-height: 1.35; }
@@ -2300,14 +1975,14 @@ a.today-workout__details:hover {
   .dashboard-metric:not(:first-child) .dashboard-metric__icon svg { width: 25px; height: 25px; }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1132px) {
   .dashboard-weekly__hero { gap: 20px; }
   .dashboard-weekly__ring { flex-basis: 150px; width: 150px; height: 150px; }
   .dashboard-weekly__ring-center { width: 122px; height: 122px; }
   .dashboard-weekly__ring-center strong { font-size: 36px; }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 824px) {
   .dashboard-personal-details { flex-direction: column; align-items: stretch; }
   .dashboard-personal-details .dashboard-primary-action { width: 100%; box-sizing: border-box; }
   .dashboard-weekly__hero { flex-direction: column; align-items: stretch; padding: 18px; }
@@ -2566,11 +2241,15 @@ a.today-workout__details:hover {
 
 /* Exercise session (one exercise of the active workout) */
 
-.exercise-session {
-  max-width: 640px;
-  margin: 0 auto;
+/* The page uses the shared column; the exercise itself is a 640px column centred inside it. */
+.exercise-session > :not(.modal-backdrop):not(.back-link) {
   width: 100%;
-  box-sizing: border-box;
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.exercise-session > .back-link {
+  margin-left: max(0px, calc((100% - 640px) / 2));
 }
 
 .exercise-session__header {
@@ -2680,8 +2359,6 @@ a.today-workout__details:hover {
 /* Spacing for the exercise session page */
 .exercise-session {
   gap: 28px;
-  padding-top: 32px;
-  padding-bottom: 64px;
 }
 
 .exercise-session__header {
@@ -2692,68 +2369,288 @@ a.today-workout__details:hover {
   margin: 10px 0 8px;
 }
 
-.exercise-guide__button {
-  align-self: flex-start;
-  color: var(--gr-action-text);
-  border-color: var(--gr-action);
+/* "How to perform it" and "See alternatives": two equal dark buttons with an icon, filling the row under the heading
+   (.exercise-session__tools). */
+.wl-button.exercise-tool {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  font-size: 14px;
+  color: var(--gr-text);
+  background: var(--gr-surface-raised);
+  border-color: var(--gr-border-strong);
+  border-radius: var(--gr-radius-inner);
 }
 
-.exercise-guide__button:hover {
+.wl-button.exercise-tool:hover {
+  background: var(--gr-surface-hover);
+}
+
+.exercise-tool svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--gr-text-soft);
+}
+
+@media (max-width: 824px) {
+  .wl-button.exercise-tool {
+    gap: 6px;
+    padding: 0 8px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+
+/* While a tool's panel is open its button is highlighted, and pressing it again closes the panel. */
+.wl-button.exercise-tool[aria-expanded='true'] {
+  border-color: var(--gr-action);
   background: var(--gr-selected-bg);
 }
 
-.exercise-guide-modal {
+/* The contents of the "How to perform it" panel (src/ExerciseGuide.jsx). */
+.exercise-guide__video {
+  display: block;
   width: 100%;
-  max-width: 520px;
-  max-height: 90vh;
-  overflow-y: auto;
+  max-height: 260px;
+  object-fit: contain;
+  background: var(--gr-surface-sunken);
+  border: 1px solid var(--gr-border-strong);
+  border-radius: var(--gr-radius-inner);
+}
+
+/* "Intermediate · Barbell" at the top of the guide. The body's 20px gap is pulled in so it sits with what follows. */
+.side-panel__body .exercise-guide__details {
+  margin-bottom: -8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gr-text-soft);
+}
+
+/* The clip and its Play/Pause bar as one block (src/GuideVideo.jsx): the bar spans the bottom of the video and the
+   pair shares one border and rounded corners. */
+.exercise-guide__player {
+  display: flex;
+  flex-direction: column;
+  /* The panel body is a flex column with a fixed height; without this the player shrinks to a sliver and its
+     overflow: hidden crops the clip and hides the Play/Pause button. */
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--gr-border-strong);
+  border-radius: var(--gr-radius-inner);
+}
+
+.exercise-guide__player .exercise-guide__video {
+  border: 0;
+  border-radius: 0;
+}
+
+.wl-button.exercise-guide__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  font-size: 14px;
+  color: var(--gr-text);
+  background: var(--gr-surface-raised);
+  border: 0;
+  border-top: 1px solid var(--gr-border-strong);
+  border-radius: 0;
+}
+
+/* The pictures and steps shown when the clip can't play (src/GuideFallback.jsx). */
+.guide-fallback {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 24px;
-  box-sizing: border-box;
-  background: var(--gr-surface);
-  border-radius: var(--gr-radius-card);
-  box-shadow: var(--gr-shadow-menu);
 }
 
-.exercise-guide-modal__header {
+.guide-fallback__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  color: var(--gr-warning-text);
+  background: var(--gr-warning-bg);
+  border: 1px solid color-mix(in srgb, var(--gr-warning) 35%, transparent);
+  border-radius: var(--gr-radius-button);
+  font-size: 14px;
+}
+
+.guide-fallback__notice svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+
+.guide-fallback__step {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.guide-fallback__image {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  box-sizing: border-box;
+  background: var(--gr-surface-sunken);
+  border: 1px solid var(--gr-border-strong);
+  border-radius: var(--gr-radius-inner);
+}
+
+.guide-fallback__image--none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 140px;
+  color: var(--gr-text-muted);
+  font-size: 13px;
+}
+
+.guide-fallback__image--none svg {
+  width: 36px;
+  height: 36px;
+}
+
+.guide-fallback__instruction {
+  font-size: 15px;
+  color: var(--gr-text);
+  overflow-wrap: anywhere;
+}
+
+.guide-fallback__step figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.guide-fallback__credit {
+  font-size: 12px;
+  color: var(--gr-text-muted);
+}
+
+.guide-fallback__nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.exercise-guide-modal__header h2 {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 500;
+.wl-button.guide-fallback__button {
+  min-width: 96px;
+  font-size: 14px;
   color: var(--gr-text);
-}
-
-.exercise-guide-modal__video {
-  width: 100%;
-  max-height: 340px;
-  object-fit: contain;
-  background: var(--gr-surface-sunken);
+  background: var(--gr-surface-raised);
+  border-color: var(--gr-border-strong);
   border-radius: var(--gr-radius-inner);
 }
 
-.exercise-guide-modal h3 {
-  margin: 8px 0 0;
-  font-size: 16px;
-  font-weight: 600;
+.wl-button.guide-fallback__button:not(:disabled):hover {
+  background: var(--gr-surface-hover);
 }
 
-.exercise-guide-modal ol,
-.exercise-guide-modal ul {
-  margin: 0;
-  padding-left: 20px;
+.wl-button.guide-fallback__button:disabled {
+  color: var(--gr-nav-inactive);
+  border-color: transparent;
+}
+
+.guide-fallback__count {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gr-text-soft);
+  white-space: nowrap;
+}
+
+/* The ring is drawn inside the bar, since the block's overflow: hidden would clip one outside it. */
+.side-panel .exercise-guide__toggle:focus-visible {
+  outline-offset: -3px;
+}
+
+.wl-button.exercise-guide__toggle:hover {
+  background: var(--gr-surface-hover);
+}
+
+.exercise-guide__toggle svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.exercise-guide__section {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
+}
+
+.exercise-guide__section h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--gr-text);
+}
+
+.exercise-guide__steps,
+.exercise-guide__tips {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
   font-size: 14px;
-  color: var(--gr-text-subtle);
+  color: var(--gr-text-soft);
+}
+
+.exercise-guide__steps {
+  counter-reset: guide-step;
+}
+
+.exercise-guide__steps li,
+.exercise-guide__tips li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.exercise-guide__steps li::before {
+  counter-increment: guide-step;
+  content: counter(guide-step);
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--gr-action);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gr-action-text);
+}
+
+.exercise-guide__tips {
+  padding: 14px 16px;
+  background: var(--gr-surface-raised);
+  border: 1px solid var(--gr-border-strong);
+  border-radius: var(--gr-radius-inner);
+}
+
+.exercise-guide__tips svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 4px;
+  color: var(--gr-success);
 }
 
 .exercise-session__set {
@@ -2802,10 +2699,9 @@ a.today-workout__details:hover {
   margin-top: 4px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 824px) {
   .exercise-session {
     gap: 20px;
-    padding-top: 20px;
   }
 
   .exercise-session__set {
@@ -2814,7 +2710,7 @@ a.today-workout__details:hover {
 }
 
 .exercise-session__hint {
-  margin: -12px 0 0;
+  margin: -12px auto 0;
   font-size: 13px;
   color: var(--gr-text-muted);
   text-align: right;
@@ -2866,4 +2762,600 @@ a.today-workout__details:hover {
   color: var(--gr-text-muted);
   text-align: center;
   width: 100%;
+}
+
+/* Plan library (#/plans): the plan you follow, the plans that match your setup, then the rest behind a row that
+   starts closed. Cards are links to the plan's details. Colours are the --gr- variables, so light mode needs nothing. */
+.plan-lib {
+  gap: 0;
+}
+
+.plan-lib__title {
+  margin: 0 0 22px;
+  font-size: clamp(34px, 3vw, 47px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  color: var(--gr-text);
+}
+
+.plan-lib h2 {
+  margin: 0 0 13px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--gr-text);
+}
+
+.plan-lib__current {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 23px 24px;
+  background: var(--gr-surface);
+  border: 1px solid var(--gr-border);
+  border-radius: 10px;
+}
+
+.plan-lib__current h2 {
+  margin: 0 0 5px;
+  font-size: clamp(25px, 3vw, 39px);
+}
+
+.plan-lib__current p,
+.plan-lib__card p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--gr-text-soft);
+}
+
+.plan-lib__current small,
+.plan-lib__card small {
+  display: block;
+  margin-top: 13px;
+  font-size: 12px;
+  color: var(--gr-text-muted);
+}
+
+.plan-lib__current .plan-lib__kicker {
+  margin: 0 0 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--gr-action-text);
+}
+
+.plan-lib__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--gr-control-outline);
+  border-radius: 5px;
+  color: var(--gr-text);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.plan-lib__group {
+  margin-top: 26px;
+}
+
+.plan-lib__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-lib__card {
+  display: block;
+  height: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 15px 17px;
+  border: 1px solid var(--gr-border);
+  border-radius: 7px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.plan-lib__card:hover,
+.plan-lib__button:hover {
+  border-color: var(--gr-border-strong);
+  background: var(--gr-surface);
+  text-decoration: none; /* a global a:hover underlines links */
+}
+
+.plan-lib__card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--gr-text);
+}
+
+.plan-lib__card-title span {
+  color: var(--gr-action-text);
+}
+
+.plan-lib__card p {
+  margin-top: 5px;
+  font-size: 13px;
+}
+
+.plan-lib__card small {
+  margin-top: 10px;
+}
+
+.plan-lib__more {
+  margin-top: 22px;
+  border-block: 1px solid var(--gr-border);
+}
+
+.plan-lib__more summary {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 58px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--gr-text);
+}
+
+.plan-lib__more summary::-webkit-details-marker {
+  display: none;
+}
+
+.plan-lib__more summary strong {
+  font-size: 17px;
+}
+
+.plan-lib__more summary span {
+  font-size: 12px;
+  color: var(--gr-text-muted);
+}
+
+.plan-lib__more summary .plan-lib__chevron {
+  margin-left: auto;
+  font-size: 21px;
+  line-height: 1;
+  color: var(--gr-text);
+}
+
+.plan-lib__more[open] .plan-lib__chevron {
+  transform: rotate(180deg);
+}
+
+.plan-lib__more .plan-lib__grid {
+  padding-bottom: 16px;
+}
+
+.plan-lib summary:focus-visible,
+.plan-lib a:focus-visible {
+  outline: 2px solid var(--gr-brand);
+  outline-offset: 3px;
+}
+
+/* Phone-only pieces (see the 884px block): the stat tiles and the level label are hidden on wider screens. */
+.plan-lib__stats,
+.plan-lib__current-stats,
+.plan-lib__level {
+  display: none;
+}
+
+/* A dot before the facts line, coloured by level (DESIGN.md: Beginner success, Intermediate warning, Advanced error).
+   The text stays as it was, so the level is never shown by colour alone. */
+.plan-lib small[data-level]::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--gr-text-muted);
+  vertical-align: 0;
+}
+
+.plan-lib small[data-level="beginner"]::before {
+  background: var(--gr-success);
+}
+
+.plan-lib small[data-level="intermediate"]::before {
+  background: var(--gr-warning);
+}
+
+.plan-lib small[data-level="advanced"]::before {
+  background: var(--gr-error);
+}
+
+/* Phone and tablet beside the sidebar ("Stat-forward grid"): the current-plan card (desktop colours) with three stat tiles,
+   then two-column plan cards that lead with the level and end with the numbers. */
+@media (max-width: 884px) {
+  .plan-lib__title {
+    margin-bottom: 18px;
+    font-size: 32px;
+  }
+
+  .plan-lib__current {
+    display: block;
+    padding: 20px 18px;
+    border-radius: 14px;
+  }
+
+  .plan-lib__current .plan-lib__kicker {
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .plan-lib__current h2 {
+    margin-bottom: 8px;
+    font-size: 28px;
+    letter-spacing: -0.03em;
+  }
+
+  .plan-lib__current p {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  /* The stat tiles say what the facts line says, so the line is kept only for screen readers and tests. */
+  .plan-lib small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .plan-lib__current-stats {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .plan-lib__current-stats span {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 12px 10px;
+    border-radius: 10px;
+    background: var(--gr-surface-raised);
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  .plan-lib__current-stats b {
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  /* "Intermediate" is a word, not a number: smaller so it fits the tile. */
+  .plan-lib__current-stats span:last-child b {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+
+  .plan-lib__current .plan-lib__button {
+    display: flex;
+    width: 100%;
+    margin-top: 12px;
+    font-size: 16px;
+    border-radius: 10px;
+  }
+
+  .plan-lib__group {
+    margin-top: 28px;
+  }
+
+  .plan-lib__more {
+    margin-top: 22px;
+  }
+
+  .plan-lib h2 {
+    font-size: 22px;
+  }
+
+  .plan-lib__current h2 {
+    font-size: 28px;
+  }
+
+  .plan-lib__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .plan-lib__card {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--gr-surface);
+  }
+
+  .plan-lib__level {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding-right: 24px;
+    font-size: 13px;
+    color: var(--gr-text-soft);
+  }
+
+  .plan-lib__level::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gr-text-muted);
+  }
+
+  .plan-lib__level[data-level="beginner"]::before {
+    background: var(--gr-success);
+  }
+
+  .plan-lib__level[data-level="intermediate"]::before {
+    background: var(--gr-warning);
+  }
+
+  .plan-lib__level[data-level="advanced"]::before {
+    background: var(--gr-error);
+  }
+
+  /* The arrow sits top right, level row aligned with it; the name starts below. */
+  .plan-lib__card-title {
+    display: block;
+    margin-top: 8px;
+    font-size: 17px;
+    line-height: 1.25;
+  }
+
+  .plan-lib__card-title span {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    font-size: 18px;
+  }
+
+  /* The summary is on the plan's details page; on the phone grid the numbers matter more. */
+  .plan-lib__card p {
+    display: none;
+  }
+
+  .plan-lib__stats {
+    display: flex;
+    gap: 18px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--gr-border);
+  }
+
+  .plan-lib__card-title {
+    margin-bottom: 14px;
+  }
+
+  .plan-lib__stats span {
+    display: flex;
+    flex-direction: column;
+    font-size: 12px;
+    color: var(--gr-text-soft);
+  }
+
+  .plan-lib__stats b {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--gr-text);
+  }
+
+  .plan-lib__card:active,
+  .plan-lib__button:active {
+    background: var(--gr-surface-raised);
+    border-color: var(--gr-border-strong);
+  }
+
+  .plan-lib__more {
+    border: 1px solid var(--gr-border);
+    border-radius: 10px;
+    padding-inline: 16px;
+  }
+
+  .plan-lib__more[open] summary {
+    border-bottom: 1px solid var(--gr-border);
+    margin-bottom: 14px;
+  }
+
+  .plan-lib__more summary {
+    min-height: 56px;
+  }
+
+  .plan-lib__more summary strong {
+    font-size: 16px;
+  }
+
+  .plan-lib__more summary span {
+    font-size: 13px;
+  }
+
+  .plan-lib__more summary .plan-lib__chevron {
+    transition: transform 0.2s ease;
+  }
+}
+
+/* "Recommended for you" and "More plans" are swipeable carousels on a phone: cards snap one at a time and the next one peeks in from
+   the right edge. It runs edge to edge (the page gutter is 20px) and keeps the summary the grid cards leave out.
+   Only "All plans" (.plan-lib__group--all, shown when no plan is recommended) stays a grid. */
+@media (max-width: 884px) {
+  /* Container units (cqw) let the row know how wide its column is. */
+  .plan-lib__group:not(.plan-lib__group--all),
+  .plan-lib__more {
+    container-type: inline-size;
+    --lib-bleed: var(--gr-page-gutter);
+    /* A wide card (83% of the screen) leaves an equal strip on each side, enough to hint at the next card. */
+    --lib-card: min(calc((100cqw + 2 * var(--lib-bleed)) * 0.83), 340px);
+  }
+
+  .plan-lib__group:not(.plan-lib__group--all) .plan-lib__grid,
+  .plan-lib__more .plan-lib__grid {
+    display: flex;
+    gap: 8px;
+    margin-inline: calc(var(--lib-bleed) * -1);
+    /* Space before the first and after the last card, so each one can reach the middle of the row. */
+    padding-inline: calc((100cqw + 2 * var(--lib-bleed) - var(--lib-card)) / 2);
+    padding-bottom: 4px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .plan-lib__group:not(.plan-lib__group--all) .plan-lib__grid::-webkit-scrollbar,
+  .plan-lib__more .plan-lib__grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .plan-lib__group:not(.plan-lib__group--all) .plan-lib__grid > li,
+  .plan-lib__more .plan-lib__grid > li {
+    flex: 0 0 var(--lib-card);
+    scroll-snap-align: center;
+  }
+
+  /* The card in the middle is the one you're on (it keeps the normal card border); the others step back. Focus inside a card brings it forward too. */
+  .plan-lib__group:not(.plan-lib__group--all) .plan-lib__grid > li:not([data-current="true"]):not(:focus-within),
+  .plan-lib__more .plan-lib__grid > li:not([data-current="true"]):not(:focus-within) {
+    opacity: 0.5;
+    transform: scale(0.97);
+  }
+
+
+  .plan-lib__group:not(.plan-lib__group--all) .plan-lib__card,
+  .plan-lib__more .plan-lib__card {
+    padding: 16px;
+  }
+
+  .plan-lib__group:not(.plan-lib__group--all) .plan-lib__card p,
+  .plan-lib__more .plan-lib__card p {
+    display: -webkit-box;
+    margin-top: 6px;
+    margin-bottom: 14px;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .plan-lib__group:not(.plan-lib__group--all) .plan-lib__card-title,
+  .plan-lib__more .plan-lib__card-title {
+    margin-bottom: 0;
+  }
+
+  .plan-lib__group:not(.plan-lib__group--all) .plan-lib__stats,
+  .plan-lib__more .plan-lib__stats {
+    gap: 24px;
+  }
+
+  .plan-lib__group:not(.plan-lib__group--all) .plan-lib__stats b,
+  .plan-lib__more .plan-lib__stats b {
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .plan-lib__group:not(.plan-lib__group--all) .plan-lib__grid,
+  .plan-lib__more .plan-lib__grid {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Inside "More plans" the row's own 16px padding is the gutter, so the carousel runs to the row's edges, not the page's. */
+@media (max-width: 884px) {
+  .plan-lib__more {
+    --lib-bleed: 16px;
+  }
+}
+
+/* The dots under the carousel (RecommendedPlans): hidden on wider screens, where the cards are a grid. Each dot is a
+   44px button around a small mark; the current one is a longer orange pill. */
+.plan-lib__dots {
+  display: none;
+}
+
+@media (max-width: 884px) {
+  .plan-lib__dots {
+    display: flex;
+    justify-content: center;
+    margin-top: 2px;
+  }
+
+  .plan-lib__dot {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+
+  .plan-lib__dot::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--gr-text-muted);
+    opacity: 0.6;
+  }
+
+  .plan-lib__dot[aria-current="true"]::before {
+    width: 24px;
+    background: var(--gr-action);
+    opacity: 1;
+  }
+
+  .plan-lib__dot:focus-visible {
+    outline: 2px solid var(--gr-brand);
+    outline-offset: -4px;
+    border-radius: 8px;
+  }
+}
+
+@media (max-width: 884px) and (prefers-reduced-motion: no-preference) {
+  .plan-lib__dot::before {
+    transition: width 120ms ease, background-color 120ms ease;
+  }
+}
+
+/* Very narrow phones: the two-column grid would squeeze names, so the cards go full width. */
+@media (max-width: 340px) {
+  .plan-lib__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-lib__more summary .plan-lib__chevron {
+    transition: none;
+  }
 }
